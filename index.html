@@ -24,6 +24,23 @@
 @media(max-width:850px){.current{grid-column:span 12}.weather-grid{grid-column:span 12}.forecast{grid-template-columns:repeat(4,minmax(0,1fr))}.spots{grid-template-columns:repeat(3,minmax(0,1fr))}.tide{grid-column:span 12}}
 @media(max-width:560px){.shell{padding:0 13px}.top{padding-top:17px}.brand strong{font-size:17px}.logo{width:43px;height:43px}.live{font-size:10px;padding:6px 9px}.hero{border-radius:23px;padding:23px 18px}.hero h1{font-size:29px}.controls{display:grid;grid-template-columns:1fr}.refresh{width:100%}.section{margin-top:26px}.section h2{font-size:19px}.current{gap:14px;padding:15px}.score{width:112px;height:112px;flex-basis:112px}.score-num{font-size:32px}.current-copy h3{font-size:17px}.current-copy p{font-size:12px}.panel{padding:15px}.metric{padding:12px}.metric strong{font-size:19px}.forecast{display:flex;overflow-x:auto;padding-bottom:5px;scroll-snap-type:x mandatory}.day{min-width:112px;scroll-snap-align:start}.spots{grid-template-columns:repeat(2,minmax(0,1fr))}.tips{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:no-preference){.panel,.spot,.tip{transition:transform .2s,border-color .2s}.spot:hover,.tip:hover{transform:translateY(-3px);border-color:#3c8490}}
+
+.fishing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fish-card{background:linear-gradient(155deg,#123744,#0b2732);border:1px solid var(--line);border-radius:19px;padding:17px;min-width:0}
+.fish-card.best{border-color:#3ccbb9;box-shadow:inset 0 0 0 1px #3ccbb933}
+.fish-card h3{font-size:15px;margin:0 0 5px}.fish-card p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.time-big{font-size:22px;font-weight:900;color:#a6f3e8;direction:ltr;text-align:right;margin:7px 0}
+.fish-score{display:inline-block;border:1px solid #28695f;background:#103a35;color:#aaf2d2;padding:3px 9px;border-radius:99px;font-size:11px}
+.week-table{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.week-day{background:#0c2834;border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}
+.week-day .grade{font-size:19px;font-weight:900;color:#a4f0e4}.week-day small{display:block;color:var(--muted);font-size:11px}
+.moon-panel{display:flex;align-items:center;gap:15px}.moon-icon{font-size:40px;flex:none}.moon-panel p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.advice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.advice{padding:15px;border:1px solid var(--line);border-radius:16px;background:#0c2834}
+.advice b{display:block;margin-bottom:4px;font-size:14px}.advice p{margin:0;color:var(--muted);font-size:12px}
+@media(max-width:850px){.fishing-grid{grid-template-columns:1fr 1fr}.week-table{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.fishing-grid,.advice-list{grid-template-columns:1fr}.week-table{display:flex;overflow-x:auto;padding-bottom:5px}.week-day{min-width:100px}}
+
 </style>
 </head>
 <body>
@@ -84,7 +101,7 @@
  </div>
 </section>
 </main>
-<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو تقدير مبسط مبني على الرياح والهبات والمطر، ولا يتنبأ بوجود السمك أو يضمن نجاح الصيد. بيانات المد المحلية غير معروضة لعدم توفر قياسات نهرية متحققة. التوقيت بتوقيت بغداد.</footer>
+<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو وتقييم أوقات الصيد تقديرات مبسطة مبنية على الطقس والشروق والغروب، ولا تتنبأ بوجود السمك أو تضمن نجاح الصيد. بيانات المد المحلية غير معروضة لعدم توفر قياسات نهرية متحققة. التوقيت بتوقيت بغداد.</footer>
 </div>
 <script>
 (function(){
@@ -130,8 +147,8 @@ async function load(){
  const params=new URLSearchParams({
   latitude:String(place.lat),longitude:String(place.lon),
   current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-  hourly:'precipitation_probability',
-  daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max',
+  hourly:'precipitation_probability,wind_speed_10m,wind_gusts_10m,precipitation,temperature_2m',
+  daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset',
   forecast_days:'7',timezone:'Asia/Baghdad',wind_speed_unit:'kmh'
  });
  const url='https://api.open-meteo.com/v1/forecast?'+params.toString();
@@ -156,8 +173,70 @@ async function load(){
   if(my===requestNo){busy=false;$('refresh').disabled=false;$('refresh').textContent='↻ تحديث البيانات';}
  }
 }
+
+function moonPhase(date){
+ const synodic=29.530588853, known=Date.UTC(2000,0,6,18,14);
+ const age=((date.getTime()-known)/86400000%synodic+synodic)%synodic;
+ const fraction=age/synodic,illum=(1-Math.cos(2*Math.PI*fraction))/2;
+ const names=['محاق','هلال متزايد','التربيع الأول','أحدب متزايد','بدر','أحدب متناقص','التربيع الأخير','هلال متناقص'];
+ const icons=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+ const i=Math.floor((fraction*8)+.5)%8;
+ return {name:names[i],icon:icons[i],illum:Math.round(illum*100),age:age.toFixed(1)};
+}
+function fishingWindowScore(hourly,index){
+ const w=Number(hourly.wind_speed_10m?.[index]),g=Number(hourly.wind_gusts_10m?.[index]);
+ const rain=Number(hourly.precipitation_probability?.[index]),mm=Number(hourly.precipitation?.[index]);
+ let value=100;
+ if(Number.isFinite(w))value-=Math.max(0,w-10)*2.1;
+ if(Number.isFinite(g))value-=Math.max(0,g-20)*1.4;
+ if(Number.isFinite(rain))value-=Math.max(0,rain-20)*.35;
+ if(Number.isFinite(mm))value-=Math.min(25,mm*7);
+ return Math.max(0,Math.min(100,Math.round(value)));
+}
+function getWindow(hourly,from,to){
+ const times=hourly.time||[];let best=null;
+ for(let i=0;i<times.length;i++){
+  const dt=new Date(times[i]);
+  const h=dt.getHours()+dt.getMinutes()/60;
+  if(h>=from&&h<=to){
+   const s=fishingWindowScore(hourly,i);
+   if(!best||s>best.score)best={time:times[i],score:s};
+  }
+ }
+ return best;
+}
+function renderFishing(data){
+ const hourly=data.hourly||{},daily=data.daily||{},today=new Date();
+ const sunrise=daily.sunrise?.[0],sunset=daily.sunset?.[0];
+ const toHour=iso=>{const d=new Date(iso);return d.getHours()+d.getMinutes()/60;};
+ const fmtTime=iso=>timeLabel(iso);
+ const sunriseHour=sunrise?toHour(sunrise):5.5,sunsetHour=sunset?toHour(sunset):18;
+ const dawn=getWindow(hourly,Math.max(0,sunriseHour-1.5),Math.min(23.9,sunriseHour+1.5));
+ const dusk=getWindow(hourly,Math.max(0,sunsetHour-1.5),Math.min(23.9,sunsetHour+1.5));
+ const midday=getWindow(hourly,Math.max(8,sunriseHour+2),Math.min(17,sunsetHour-2));
+ const cards=[
+  {title:'الفجر وحول الشروق',time:dawn?fmtTime(dawn.time):'غير متاح',score:dawn?.score,desc:'نافذة مقترحة قبل الشروق وبعده؛ راقب حركة الماء والطُعم.'},
+  {title:'منتصف النهار',time:midday?fmtTime(midday.time):'غير متاح',score:midday?.score,desc:'قد تناسب بعض الأنواع مثل الكارب؛ نشاط التغذية يختلف حسب الموسم.'},
+  {title:'قبل الغروب وحوله',time:dusk?fmtTime(dusk.time):'غير متاح',score:dusk?.score,desc:'نافذة مقترحة قبل الغروب وبعده، بشرط توفر الرؤية والسلامة.'}
+ ];
+ $('fishingWindows').innerHTML=cards.map((x,i)=>'<article class="fish-card '+(i===0?'best':'')+'"><h3>'+x.title+'</h3><div class="time-big">'+x.time+'</div><span class="fish-score">'+(Number.isFinite(x.score)?'ملاءمة الجو '+x.score+'/100':'بيانات غير كافية')+'</span><p>'+x.desc+'</p></article>').join('');
+ $('fishingWeek').innerHTML=(daily.time||[]).map((day,i)=>{
+  const rise=daily.sunrise?.[i],set=daily.sunset?.[i];
+  const r=rise?toHour(rise):6,s=set?toHour(set):18;
+  const morning=getWindow(hourly,Math.max(0,r-1.5),Math.min(23.9,r+1.5));
+  const evening=getWindow(hourly,Math.max(0,s-1.5),Math.min(23.9,s+1.5));
+  let value=morning&&evening?Math.round((morning.score+evening.score)/2):Math.round(Number(daily.wind_speed_10m_max?.[i])<15?70:45);
+  const rain=Number(daily.precipitation_probability_max?.[i]);
+  if(Number.isFinite(rain)&&rain>60)value=Math.max(0,value-15);
+  return '<div class="week-day"><small>'+dayLabel(day,i)+'</small><div class="grade">'+value+'%</div><small>'+ (value>=80?'جو أفضل':value>=60?'مقبول':'ظروف أصعب') +'</small><small>رياح '+fmt(daily.wind_speed_10m_max?.[i])+' كم/س</small></div>';
+ }).join('');
+ const moon=moonPhase(new Date());
+ text('moonName',moon.name+' · إضاءة تقريبية '+moon.illum+'%');
+ text('moonInfo','عمر القمر التقريبي '+moon.age+' يوم. لا نرفع أو نقلل تقييم الصيد اعتماداً على القمر وحده؛ أثره على الصيد المحلي غير محسوم.');
+ text('moonIcon',moon.icon);
+}
 function render(data,place){
- const c=data.current,d=data.daily;
+ const c=data.current,d=data.daily;\n renderFishing(data);
  const hourly=data.hourly||{},hourIndex=Array.isArray(hourly.time)?hourly.time.indexOf(c.time):-1;
  const probability=hourIndex>=0&&hourly.precipitation_probability?Number(hourly.precipitation_probability[hourIndex]):0;
  const s=score(Number(c.wind_speed_10m),Number(c.wind_gusts_10m),Number(c.precipitation),probability);
