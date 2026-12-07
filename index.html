@@ -41,6 +41,17 @@
 @media(max-width:850px){.fishing-grid{grid-template-columns:1fr 1fr}.week-table{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.fishing-grid,.advice-list{grid-template-columns:1fr}.week-table{display:flex;overflow-x:auto;padding-bottom:5px}.week-day{min-width:100px}}
 
+
+.tide-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.tide-day{border:1px solid var(--line);background:#0c2834;border-radius:16px;padding:12px 10px;min-width:0}
+.tide-day strong{display:block;font-size:13px;margin-bottom:5px}
+.tide-day .tide-state{color:#a5eee2;font-size:12px;font-weight:800}
+.tide-day small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.tide-day .combo{font-size:20px;font-weight:900;color:#a5eee2;margin-top:7px}
+.tide-note{border:1px solid #6b5635;background:#2b271d;color:#f4d5a5;border-radius:15px;padding:13px 15px;font-size:12px;margin-top:12px}
+@media(max-width:850px){.tide-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.tide-week{display:flex;overflow-x:auto;padding-bottom:5px}.tide-day{min-width:135px}}
+
 </style>
 </head>
 <body>
@@ -84,7 +95,7 @@
  <p class="source" style="border:0;margin:8px 0 0;padding:0">هذه نوافذ نشاط محتملة وليست قياساً لكمية السمك. لا تتوفر حالياً بيانات لحظية عن حركة الأسماك أو قياسات مد نهرية مؤكدة.</p>
 </section>
 <section class="section">
- <div class="section-head"><div><h2>أي يوم أفضل خلال الأسبوع؟</h2><p>مقارنة ملاءمة الجو للصيد خلال 7 أيام، وليست تعداداً للأسماك.</p></div></div>
+ <div class="section-head"><div><h2>أفضل أيام الصيد خلال الأسبوع</h2><p>درجة مركبة تجمع حالة الجو والرياح وحركة المد المتوقعة، وليست تعداداً للأسماك.</p></div></div>
  <div class="week-table" id="fishingWeek"><div class="empty">بانتظار بيانات الأسبوع…</div></div>
 </section>
 <section class="section">
@@ -103,8 +114,9 @@
  </div>
 </section>
 <section class="section">
- <div class="section-head"><div><h2>المد والجزر</h2><p>تنبيه مهم حول دقة البيانات النهرية.</p></div></div>
- <article class="panel tide"><div class="tide-icon">≈</div><div><h3>لا توجد قراءة نهرية مباشرة حالياً</h3><p>المصدر البحري العام قرب مدخل الخليج لا يكفي لتحديد أوقات المد والجزر داخل شط العرب. لذلك أوقفنا عرض المواعيد المحلية التخمينّية. نحتاج قياسات محطات الفاو وسيحان وأبو فلوس والبصرة لبناء توقع موثوق.</p><span class="tag">أوقات المد المحلية قيد التحقق العلمي</span></div></article>
+ <div class="section-head"><div><h2>توقعات المد والجزر خلال 7 أيام</h2><p>اتجاه حركة الماء وأوقات القمم والقيعان حسب أقرب محطة بحثية.</p></div></div>
+ <div class="tide-week" id="tideForecast"><div class="empty">بانتظار حساب حركة المد…</div></div>
+ <div class="tide-note" id="tideDisclaimer">النموذج مبني على معاملات توافقية منشورة لقياسات 2014، وليس قراءة مقياس ماء مباشرة. النتائج تقريبية ولا تشمل كل التصحيحات الفلكية أو تأثير تصريف النهر والرياح.</div>
 </section>
 <section class="section">
  <div class="section-head"><div><h2>مناطق شط العرب</h2><p>اختار المنطقة الأقرب لمكان طلعتك.</p></div></div>
@@ -125,7 +137,7 @@
  </div>
 </section>
 </main>
-<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو وتقييم أوقات الصيد تقديرات مبسطة مبنية على الطقس والشروق والغروب، ولا تتنبأ بوجود السمك أو تضمن نجاح الصيد. بيانات المد المحلية غير معروضة لعدم توفر قياسات نهرية متحققة. التوقيت بتوقيت بغداد.</footer>
+<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو وتقييم أوقات الصيد تقديرات مبسطة مبنية على الطقس والشروق والغروب، ولا تتنبأ بوجود السمك أو تضمن نجاح الصيد. توقعات المد التقريبية مستندة إلى معاملات توافقية منشورة لمحطات الفاو وسيحان وأبو فلوس والبصرة خلال 2014؛ القرنة غير مغطاة بهذه المعاملات. التوقيت بتوقيت بغداد.</footer>
 </div>
 <script>
 (function(){
@@ -198,6 +210,71 @@ async function load(){
  }
 }
 
+
+const tideSpeeds={O1:13.9430356,K1:15.0410686,N2:28.4397295,M2:28.9841042,S2:30,MK3:44.0251729,M4:57.9682084,MS4:58.9841042,MN4:57.4238337,M6:86.9523126};
+const tideStations={
+ faw:{name:'محطة الفاو',rows:[['O1',.261,218.89],['K1',.449,305.53],['N2',.159,166.29],['M2',.799,278.58],['S2',.249,36.59],['MK3',.07,141.26],['M4',.049,110.10],['MS4',.039,236.95],['MN4',.017,2.17],['M6',.005,223.8]]},
+ siba:{name:'محطة سيحان (تقريب للسيبة)',rows:[['O1',.122,260.66],['K1',.277,346.40],['N2',.081,225.60],['M2',.443,342.32],['S2',.125,101.17],['MK3',.041,239.61],['M4',.03,261.64],['MS4',.022,22.15],['MN4',.009,156.61],['M6',.013,79.98]]},
+ abukhasib:{name:'محطة أبو فلوس (قريبة من أبو الخصيب)',rows:[['O1',.068,297.30],['K1',.133,22.59],['N2',.04,268.27],['M2',.23,28.39],['S2',.06,153.01],['MK3',.027,308.47],['M4',.015,350.85],['MS4',.011,109.57],['MN4',.005,256.09],['M6',.011,202.85]]},
+ basra:{name:'محطة البصرة',rows:[['O1',.059,304.81],['K1',.129,32.58],['N2',.036,298.01],['M2',.221,54.09],['S2',.053,177.94],['MK3',.028,341.25],['M4',.014,30.99],['MS4',.008,154.10],['MN4',.004,299.08],['M6',.008,265.33]]},
+ qurna:null
+};
+const tideEpoch=Date.UTC(1899,11,31);
+function tideHeight(station,date){
+ const hours=(date.getTime()-tideEpoch)/3600000;
+ return station.rows.reduce((sum,row)=>sum+row[1]*Math.cos((tideSpeeds[row[0]]*hours-row[2])*Math.PI/180),0);
+}
+function tideDirection(station,date){
+ const before=tideHeight(station,new Date(date.getTime()-30*60000));
+ const after=tideHeight(station,new Date(date.getTime()+30*60000));
+ return after>before?'مد صاعد':'جزر هابط';
+}
+function tideRate(station,date){
+ const before=tideHeight(station,new Date(date.getTime()-30*60000));
+ const after=tideHeight(station,new Date(date.getTime()+30*60000));
+ return Math.abs(after-before);
+}
+function tideExtrema(station,day){
+ const start=new Date(day+'T00:00:00+03:00').getTime();
+ const samples=[];
+ for(let t=start;t<=start+86400000;t+=10*60000)samples.push({time:new Date(t),height:tideHeight(station,new Date(t))});
+ const out=[];
+ for(let i=1;i<samples.length-1;i++){
+  const a=samples[i-1].height,b=samples[i].height,d=samples[i+1].height;
+  if((b>a&&b>d)||(b<a&&b<d))out.push({time:samples[i].time,kind:b>a&&b>d?'مد عالٍ':'جزر منخفض'});
+ }
+ return out;
+}
+function bestTideWindow(station,hourly,day){
+ const times=hourly.time||[];let best=null,maxRate=0;
+ for(let i=0;i<times.length;i++){
+  if(String(times[i]).slice(0,10)!==day)continue;
+  const date=new Date(times[i]),rate=tideRate(station,date);
+  if(rate>maxRate)maxRate=rate;
+  const weather=fishingWindowScore(hourly,i);
+  const activity=weather*.62+Math.min(100,rate*450)*.38;
+  if(!best||activity>best.activity)best={time:timeLabel(times[i]),activity:Math.round(activity),weather,rate,direction:tideDirection(station,date)};
+ }
+ if(best&&maxRate>0)best.activity=Math.round(best.weather*.62+Math.min(100,best.rate*450)*.38);
+ return best;
+}
+function renderTideForecast(daily){
+ const station=tideStations[selected],box=$('tideForecast'),disclaimer=$('tideDisclaimer');
+ if(!station){
+  box.innerHTML='<div class="empty">لا تتوفر معاملات مد وجزر منشورة للقرنة ضمن المحطات الأربع المدروسة. نعرض توقعات الطقس والرياح فقط، ولا نخترع مواعيد مد محلية.</div>';
+  disclaimer.textContent='محطة القرنة غير ممثلة بمعاملات توافقية منشورة في مجموعة البيانات المستخدمة. يلزم نموذج هيدروديناميكي أو قياسات محلية قبل حساب المد هناك.';
+  return;
+ }
+ box.innerHTML=(daily.time||[]).map((day,i)=>{
+  const extrema=tideExtrema(station,day);
+  const highs=extrema.filter(x=>x.kind==='مد عالٍ').slice(0,2);
+  const lows=extrema.filter(x=>x.kind==='جزر منخفض').slice(0,2);
+  const fmtEvents=arr=>arr.length?arr.map(x=>timeLabel(x.time.toISOString())).join(' · '):'—';
+  return '<article class="tide-day"><strong>'+dayLabel(day,i)+'</strong><span class="tide-state">مد عالٍ</span><small>'+fmtEvents(highs)+'</small><span class="tide-state">جزر منخفض</span><small>'+fmtEvents(lows)+'</small></article>';
+ }).join('');
+ disclaimer.textContent='المحطة المرجعية: '+station.name+'. حساب تقريبي من معاملات توافقية منشورة لقياسات 2014 (10 مكونات)، دون تطبيق جميع التصحيحات العقدية الفلكية أو تأثير تصريف النهر والرياح. الأوقات تقديرية وليست صالحة للملاحة أو السلامة.';
+}
+
 function moonPhase(date){
  const synodic=29.530588853, known=Date.UTC(2000,0,6,18,14);
  const age=((date.getTime()-known)/86400000%synodic+synodic)%synodic;
@@ -245,24 +322,31 @@ function renderFishing(data){
   {title:'قبل الغروب وحوله',time:dusk?fmtTime(dusk.time):'غير متاح',score:dusk?.score,desc:'نافذة مقترحة قبل الغروب وبعده، بشرط توفر الرؤية والسلامة.'}
  ];
  $('fishingWindows').innerHTML=cards.map((x,i)=>'<article class="fish-card '+(i===0?'best':'')+'"><h3>'+x.title+'</h3><div class="time-big">'+x.time+'</div><span class="fish-score">'+(Number.isFinite(x.score)?'ملاءمة الجو '+x.score+'/100':'بيانات غير كافية')+'</span><p>'+x.desc+'</p></article>').join('');
- $('fishingWeek').innerHTML=(daily.time||[]).map((day,i)=>{
+ const station=tideStations[selected];
+ const tideRows=(daily.time||[]).map((day,i)=>{
   const rise=daily.sunrise?.[i],set=daily.sunset?.[i];
   const r=rise?toHour(rise):6,s=set?toHour(set):18;
   const morning=getWindow(hourly,Math.max(0,r-1.5),Math.min(23.9,r+1.5),day);
   const evening=getWindow(hourly,Math.max(0,s-1.5),Math.min(23.9,s+1.5),day);
-  let value=morning&&evening?Math.round((morning.score+evening.score)/2):Math.round(Number(daily.wind_speed_10m_max?.[i])<15?70:45);
-  const rain=Number(daily.precipitation_probability_max?.[i]);
-  if(Number.isFinite(rain)&&rain>60)value=Math.max(0,value-15);
-  return '<div class="week-day"><small>'+dayLabel(day,i)+'</small><div class="grade">'+value+'%</div><small>'+ (value>=80?'جو أفضل':value>=60?'مقبول':'ظروف أصعب') +'</small><small>رياح '+fmt(daily.wind_speed_10m_max?.[i])+' كم/س</small></div>';
- }).join('');
+  const weather=morning&&evening?Math.round((morning.score+evening.score)/2):Math.max(0,Math.round(100-Number(daily.wind_speed_10m_max?.[i]||20)*2));
+  const tide=station?bestTideWindow(station,hourly,day):null;
+  const tideScore=tide?tide.activity:45;
+  const value=Math.round(weather*.65+tideScore*.35);
+  const best=tide?tide.time:'—';
+  const state=tide?tide.direction:'غير متوفر';
+  return {day,i,value,weather,tide,best,state,wind:Number(daily.wind_speed_10m_max?.[i])};
+ });
+ $('fishingWeek').innerHTML=tideRows.map(x=>'<div class="week-day"><small>'+dayLabel(x.day,x.i)+'</small><div class="grade">'+x.value+'%</div><small>'+(x.value>=80?'توافق جيد':x.value>=60?'متوسط':'ظروف أصعب')+'</small><small>أفضل توافق: '+x.best+'</small><small>'+x.state+'</small><small>رياح '+fmt(x.wind)+' كم/س</small></div>').join('');
  const moon=moonPhase(new Date());
+ const phaseText=moon.illum>=80?'مد ربيعي محتمل (قمر قريب من المحاق/البدر)':moon.illum<=30?'مد محاق/تربيع أضعف نسبياً':'مد متوسط تقريباً';
  text('moonName',moon.name+' · إضاءة تقريبية '+moon.illum+'%');
- text('moonInfo','عمر القمر التقريبي '+moon.age+' يوم. لا نرفع أو نقلل تقييم الصيد اعتماداً على القمر وحده؛ أثره على الصيد المحلي غير محسوم.');
+ text('moonInfo','عمر القمر التقريبي '+moon.age+' يوم. '+phaseText+'. طور القمر مؤشر عام لقوة المد وليس قياساً مباشراً لارتفاع الماء.');
  text('moonIcon',moon.icon);
 }
 function render(data,place){
  const c=data.current,d=data.daily;
  renderFishing(data);
+ renderTideForecast(d);
  const hourly=data.hourly||{},hourIndex=Array.isArray(hourly.time)?hourly.time.indexOf(c.time):-1;
  const probability=hourIndex>=0&&hourly.precipitation_probability?Number(hourly.precipitation_probability[hourIndex]):0;
  const s=score(Number(c.wind_speed_10m),Number(c.wind_gusts_10m),Number(c.precipitation),probability);
