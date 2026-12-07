@@ -490,7 +490,7 @@ renderStatic();windUi();renderAll();
       '<text x="12" y="12">مستوى نموذجي (m MSL)</text><text x="12" y="140">'+esc(ts[0].slice(5,16).replace('T',' '))+'</text>'+
       '<text x="348" y="140" text-anchor="end">'+esc(ts[ts.length-1].slice(5,16).replace('T',' '))+'</text></svg>';
     events.innerHTML=shown.map(e=>{
-      const t=new Date(new Date(e.time).getTime()+shift);
+      const baseTime=new Date(typeof e.time==='string'&&!/(Z|[+-]\d\d:\d\d)$/.test(e.time)?e.time+'+03:00':e.time);const t=new Date(baseTime.getTime()+shift);
       return '<li>'+(e.type==='high'?'مدّ أعلى متوقع':'جزر أدنى متوقع')+'<b class="ltr">'+time(t.toISOString())+'</b><span class="hint">مستوى المصدر الساحلي '+num(e.height,2)+' m</span></li>';
     }).join('')||'<li>لا توجد نقاط مدّ كافية للعرض.</li>';
     const caveat=selected==='faw'?'هذه نقطة نموذج ساحلية قرب مدخل الخليج وليست مقياساً نهرّياً.':(selected==='basra'||selected==='qurna'?('توقيت المدّ مزاح '+p.delay+' ساعات تقريباً عن النقطة الساحلية؛ التأخر مستند إلى دراسة ميدانية منشورة لشط العرب، لكنه ليس قياساً آنياً في محطة نهرية.'):('توقيت المدّ مزاح '+p.delay+' ساعات كاستيفاء تقريبي بين الفاو والبصرة؛ لا توجد هنا قراءة محطة محلية مؤكدة.'));
