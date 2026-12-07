@@ -237,7 +237,8 @@ function renderFishing(data){
  text('moonIcon',moon.icon);
 }
 function render(data,place){
- const c=data.current,d=data.daily;\n renderFishing(data);
+ const c=data.current,d=data.daily;
+ renderFishing(data);
  const hourly=data.hourly||{},hourIndex=Array.isArray(hourly.time)?hourly.time.indexOf(c.time):-1;
  const probability=hourIndex>=0&&hourly.precipitation_probability?Number(hourly.precipitation_probability[hourIndex]):0;
  const s=score(Number(c.wind_speed_10m),Number(c.wind_gusts_10m),Number(c.precipitation),probability);
@@ -258,10 +259,10 @@ function render(data,place){
 }
 $('refresh').addEventListener('click',load);
 $('place').addEventListener('change',e=>{selected=e.target.value;load();});
+let lastRefresh=Date.now();
 load();
 setInterval(()=>{if(!document.hidden)load();},30*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>30*60*1000)load();});
-let lastRefresh=Date.now();
 })();
 </script>
 </body>
