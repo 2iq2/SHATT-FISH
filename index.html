@@ -137,7 +137,7 @@
  </div>
 </section>
 </main>
-<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو وتقييم أوقات الصيد تقديرات مبسطة مبنية على الطقس والشروق والغروب، ولا تتنبأ بوجود السمك أو تضمن نجاح الصيد. توقعات المد التقريبية مستندة إلى معاملات توافقية منشورة لمحطات الفاو وسيحان وأبو فلوس والبصرة خلال 2014؛ القرنة غير مغطاة بهذه المعاملات. التوقيت بتوقيت بغداد.</footer>
+<footer class="source">بيانات الطقس والتوقعات: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. البيانات توقعات نماذج جوية وليست قياسات محطة محلية مباشرة. مؤشر ملاءمة الجو وتقييم أوقات الصيد تقديرات مبسطة مبنية على الطقس والشروق والغروب، ولا تتنبأ بوجود السمك أو تضمن نجاح الصيد. توقعات المد التقريبية مستندة إلى معاملات توافقية منشورة لمحطات الفاو وسيحان وأبو فلوس والبصرة خلال 2014؛ القرنة غير مغطاة بهذه المعاملات. <a href="https://doi.org/10.1016/j.oceano.2022.01.005" target="_blank" rel="noopener noreferrer">مصدر معاملات المد</a>. التوقيت بتوقيت بغداد.</footer>
 </div>
 <script>
 (function(){
@@ -166,7 +166,8 @@ function score(w,g,r,p){
  return Math.max(0,Math.min(100,Math.round(s)));
 }
 function label(s){return s>=82?'ظروف جوية جيدة':s>=65?'ظروف مقبولة':s>=45?'ظروف متوسطة':'الجو غير ملائم غالباً';}
-function timeLabel(iso){try{return new Date(iso).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Baghdad'});}catch(e){return '—';}}
+function parseBaghdad(iso){if(typeof iso==='string'&&!iso.endsWith('Z')&&!/[+-]\d{2}:\d{2}$/.test(iso))return new Date(iso+'+03:00');return new Date(iso);}
+function timeLabel(iso){try{return parseBaghdad(iso).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Baghdad'});}catch(e){return '—';}}
 function dayLabel(iso,i){if(i===0)return 'اليوم';if(i===1)return 'باچر';return new Date(iso+'T12:00:00+03:00').toLocaleDateString('ar-IQ',{weekday:'short',timeZone:'Asia/Baghdad'});}
 function iconFor(code){return condition(code)[1];}
 function setStatus(message,isError){const el=$('status');el.textContent=message;el.classList.toggle('error',!!isError);}
@@ -235,7 +236,7 @@ function tideRate(station,date){
  return Math.abs(after-before);
 }
 function tideExtrema(station,day){
- const start=new Date(day+'T00:00:00+03:00').getTime();
+ const start=parseBaghdad(day+'T00:00:00').getTime();
  const samples=[];
  for(let t=start;t<=start+86400000;t+=10*60000)samples.push({time:new Date(t),height:tideHeight(station,new Date(t))});
  const out=[];
@@ -249,7 +250,7 @@ function bestTideWindow(station,hourly,day){
  const times=hourly.time||[];let best=null,maxRate=0;
  for(let i=0;i<times.length;i++){
   if(String(times[i]).slice(0,10)!==day)continue;
-  const date=new Date(times[i]),rate=tideRate(station,date);
+  const date=parseBaghdad(times[i]),rate=tideRate(station,date);
   if(rate>maxRate)maxRate=rate;
   const weather=fishingWindowScore(hourly,i);
   const activity=weather*.62+Math.min(100,rate*450)*.38;
@@ -298,7 +299,7 @@ function getWindow(hourly,from,to,targetDay){
  const times=hourly.time||[];let best=null;
  for(let i=0;i<times.length;i++){
   if(targetDay&&String(times[i]).slice(0,10)!==targetDay)continue;
-  const dt=new Date(times[i]);
+  const dt=parseBaghdad(times[i]);
   const h=dt.getHours()+dt.getMinutes()/60;
   if(h>=from&&h<=to){
    const s=fishingWindowScore(hourly,i);
@@ -310,7 +311,7 @@ function getWindow(hourly,from,to,targetDay){
 function renderFishing(data){
  const hourly=data.hourly||{},daily=data.daily||{},today=new Date();
  const sunrise=daily.sunrise?.[0],sunset=daily.sunset?.[0];
- const toHour=iso=>{const d=new Date(iso);return d.getHours()+d.getMinutes()/60;};
+ const toHour=iso=>{const d=parseBaghdad(iso);return d.getHours()+d.getMinutes()/60;};
  const fmtTime=iso=>timeLabel(iso);
  const sunriseHour=sunrise?toHour(sunrise):5.5,sunsetHour=sunset?toHour(sunset):18;
  const dawn=getWindow(hourly,Math.max(0,sunriseHour-1.5),Math.min(23.9,sunriseHour+1.5),String(sunrise||'').slice(0,10));
