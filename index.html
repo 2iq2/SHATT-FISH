@@ -123,7 +123,18 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
   <main class="wrap">
     <section id="now">
       <h2>شلون الصيد الحين؟</h2>
-      <p class="lead">المؤشر يجمع حركة الماي والضوء وسرعة الرياح.</p>
+      <p class="lead">بيانات جوية مباشرة وتوقعات محدثة حسب موقعك على شط العرب.</p>
+      <div class="card" id="livePanel">
+        <div class="ctrl"><label for="riverPoint">موقع التوقع</label>
+          <select id="riverPoint" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit">
+            <option value="basra">مركز البصرة</option><option value="faw">الفاو</option><option value="siba">السيبة</option><option value="abukhasib">أبو الخصيب</option><option value="qurna">القرنة</option>
+          </select>
+        </div>
+        <div id="liveStatus" class="hint" aria-live="polite">جارٍ تحميل بيانات الطقس...</div>
+        <div id="liveWeather" class="facts"></div>
+        <div id="liveForecast" class="week" style="margin-top:14px"></div>
+        <p class="hint" id="liveUpdated" style="margin-top:12px"></p>
+      </div>
       <div class="card hero" id="hero"></div>
       <div class="card ctrl">
         <label for="wind"><span>سرعة الرياح اللي تشوفها</span><output id="windOut" class="ltr"></output></label>
@@ -134,13 +145,13 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
 
     <section id="week">
       <h2>الأيام الجاية</h2>
-      <p class="lead">التقييم حسب القمر والمد والضوء. الرياح تتغير كل يوم، لهذا شوفها من الشريط فوق.</p>
+      <p class="lead">توقعات الطقس والرياح والهبات واحتمال المطر لكل يوم، وتتحدث تلقائياً.</p>
       <ul class="week" id="weekList"></ul>
     </section>
 
     <section id="tides">
       <h2>المد والجزر اليوم</h2>
-      <p class="lead">المنحنى يوضح ارتفاع الماي. الماي المتحرك (بنص المد أو الجزر) يعطي صيد أحسن من الماي الواقف.</p>
+      <p class="lead">بيانات مستوى سطح البحر من نموذج بحري عالمي عند مدخل شط العرب. توقيت البصرة والقرنة يحتاج تصحيحاً محلياً ولا يمثل قياس محطة نهرية.</p>
       <div class="card">
         <div class="chart" id="chart"></div>
         <ul class="events" id="events"></ul>
@@ -149,7 +160,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
           <div class="ctrl">
             <label for="lag"><span>تأخر المد عن عبور القمر</span><output id="lagOut" class="ltr"></output></label>
             <input id="lag" type="range" min="0" max="12" step="0.25" value="5">
-            <p class="hint">التوقيت هنا تقدير. قارن وقت أقرب مد عالي بجدول الموانئ، وحرّك الشريط لين يتطابق.</p>
+            <p class="hint">لا تتوفر محطة قياس نهرية مباشرة ضمن هذا المصدر؛ لذلك لا نعرض قيماً مؤكدة داخل النهر.</p>
           </div>
         </details>
       </div>
@@ -168,7 +179,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
     </section>
 
     <footer>
-      المؤشر تقدير حسابي من القمر وموقع الشمس والرياح اللي تدخلها. ما هو ضمان، والصيد يعتمد على الموسم ومستوى الماي والملوحة. التوقيت بتوقيت بغداد.
+      الطقس: Open-Meteo. المدّ: نموذج بحري عالمي عند مدخل الخليج، وليس مقياساً ميدانياً داخل النهر. مؤشر الصيد تحليل احتمالي للظروف الجوية وحركة الماء وليس ضماناً لوجود السمك أو نجاح الصيد. التوقيت بتوقيت بغداد.
     </footer>
   </main>
 </div>
@@ -375,6 +386,156 @@ $('wind').addEventListener('input',e=>{st.wind=+e.target.value;save();windUi();r
 $('lag').addEventListener('input',e=>{st.lag=+e.target.value;save();windUi();renderAll()});
 renderStatic();windUi();renderAll();
 setInterval(renderAll,60e3);
+</script>
+
+
+<script>
+/* LIVE DATA LAYER — Open-Meteo forecast + marine sea-level model */
+(function(){
+  const places={
+    faw:{name:'الفاو',lat:29.97,lon:48.47,delay:0},
+    siba:{name:'السيبة',lat:30.16,lon:48.02,delay:2.5},
+    abukhasib:{name:'أبو الخصيب',lat:30.44,lon:48.01,delay:3.5},
+    basra:{name:'مركز البصرة',lat:30.51,lon:47.81,delay:4.5},
+    qurna:{name:'القرنة',lat:31.02,lon:47.44,delay:8}
+  };
+  const $=id=>document.getElementById(id);
+  let selected='basra', weather=null, marine=null, loading=false, lastLoad=0;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num=(v,d=0)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
+  const time=s=>{if(!s)return '—';const d=new Date(s);return d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Baghdad'});};
+  const dateLabel=s=>new Date(s+'T12:00:00+03:00').toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Baghdad'});
+  const compass=d=>{if(!Number.isFinite(d))return '—';return ['شمال','شمال شرقي','شرق','جنوب شرقي','جنوب','جنوب غربي','غرب','شمال غربي'][Math.round(d/45)%8];};
+  const weatherText=c=>({0:'صحو',1:'غائم جزئياً غالباً',2:'غائم جزئياً',3:'غائم',45:'ضباب',48:'ضباب متجمد',51:'رذاذ خفيف',53:'رذاذ',55:'رذاذ كثيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية',96:'عاصفة مع برد',99:'عاصفة قوية مع برد'})[c]||'حالة جوية متغيرة';
+  const request=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
+  async function loadWeather(){
+    const p=places[selected],q=new URLSearchParams({
+      latitude:p.lat,longitude:p.lon,
+      current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset',
+      forecast_days:'7',timezone:'Asia/Baghdad',wind_speed_unit:'kmh'
+    });
+    return request('https://api.open-meteo.com/v1/forecast?'+q.toString());
+  }
+  async function loadMarine(){
+    const q=new URLSearchParams({latitude:'29.92',longitude:'48.62',hourly:'sea_level_height_msl',forecast_days:'7',timezone:'Asia/Baghdad',length_unit:'metric'});
+    return request('https://marine-api.open-meteo.com/v1/marine?'+q.toString());
+  }
+  function weatherIndex(w,gust,rain,prob){
+    let s=100;
+    if(w>12)s-=Math.min(32,(w-12)*1.5);
+    if(gust>25)s-=Math.min(22,(gust-25)*1.1);
+    if(rain>0.5)s-=Math.min(28,rain*4);
+    if(prob>60)s-=12;
+    return Math.max(0,Math.min(100,Math.round(s)));
+  }
+  function scoreLabel(s){return s>=80?'ظروف جوية مناسبة':s>=65?'مقبولة بحذر':s>=45?'متوسطة':'غير مناسبة غالباً';}
+  function renderWeather(){
+    if(!weather)return;
+    const c=weather.current,u=weather.current_units||{};
+    const p=places[selected];
+    const s=weatherIndex(c.wind_speed_10m,c.wind_gusts_10m,c.precipitation,weather.hourly.precipitation_probability[weather.hourly.time.indexOf(c.time)]||0);
+    $('liveWeather').innerHTML=
+      '<li>الموقع: <b>'+esc(p.name)+'</b></li>'+
+      '<li>الحالة: <b>'+esc(weatherText(c.weather_code))+'</b></li>'+
+      '<li>الحرارة: <b>'+num(c.temperature_2m,1)+' °C</b> · المحسوسة <b>'+num(c.apparent_temperature,1)+' °C</b></li>'+
+      '<li>الرطوبة: <b>'+num(c.relative_humidity_2m)+'%</b> · الضغط: <b>'+num(c.pressure_msl,0)+' hPa</b></li>'+
+      '<li>الرياح: <b>'+num(c.wind_speed_10m)+' km/h '+compass(c.wind_direction_10m)+'</b></li>'+
+      '<li>هبات الرياح: <b>'+num(c.wind_gusts_10m)+' km/h</b> · المطر الآن <b>'+num(c.precipitation,1)+' mm</b></li>'+
+      '<li>تقييم الظروف الجوية: <b>'+s+'/100 — '+scoreLabel(s)+'</b></li>';
+    const d=weather.daily;
+    $('liveForecast').innerHTML=d.time.map((day,i)=>{
+      const gust=d.wind_gusts_10m_max[i],wind=d.wind_speed_10m_max[i],rain=d.precipitation_sum[i],prob=d.precipitation_probability_max[i];
+      const sc=weatherIndex(wind,gust,rain,prob);
+      return '<li class="day '+(i===0?'today':'')+'"><div class="d"><b>'+dateLabel(day)+'</b><span>'+esc(weatherText(d.weather_code[i]))+'</span></div>'+
+        '<div class="track"><i style="width:'+sc+'%;background:var(--river)"></i></div>'+
+        '<div class="meta"><span>🌡 '+num(d.temperature_2m_min[i],0)+'° / '+num(d.temperature_2m_max[i],0)+'°</span>'+
+        '<span>💨 '+num(wind)+' km/h</span><span>هبات '+num(gust)+'</span>'+
+        '<span>🌧 '+num(prob)+'% · '+num(rain,1)+' mm</span>'+
+        '<span>الشروق '+time(d.sunrise[i])+' · الغروب '+time(d.sunset[i])+'</span></div></li>';
+    }).join('');
+    $('liveUpdated').textContent='آخر تحديث للبيانات: '+new Date().toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad'})+' · المصدر: Open-Meteo';
+    $('liveStatus').textContent='البيانات الجوية وصلت بنجاح.';
+  }
+  function getTideExtrema(){
+    if(!marine||!marine.hourly||!marine.hourly.sea_level_height_msl)return [];
+    const a=marine.hourly.sea_level_height_msl,t=marine.hourly.time,out=[];
+    for(let i=1;i<a.length-1;i++){
+      if(!Number.isFinite(a[i-1])||!Number.isFinite(a[i])||!Number.isFinite(a[i+1]))continue;
+      if(a[i]>a[i-1]&&a[i]>=a[i+1])out.push({time:t[i],height:a[i],type:'high'});
+      if(a[i]<a[i-1]&&a[i]<=a[i+1])out.push({time:t[i],height:a[i],type:'low'});
+    }
+    return out;
+  }
+  function renderMarine(){
+    const chart=$('chart'),events=$('events');
+    const ex=getTideExtrema();
+    if(!ex.length){
+      chart.innerHTML='<p class="hint">بيانات مستوى سطح البحر غير متاحة حالياً من النموذج لهذه النقطة. لن نعرض أوقات مدّ محسوبة تخمينياً.</p>';
+      events.innerHTML='<li>حالة المدّ<b>غير متاح حالياً</b></li>';
+      return;
+    }
+    const p=places[selected],shift=p.delay*3600000;
+    const shown=ex.filter(e=>new Date(e.time).getTime()+shift>Date.now()-3600000).slice(0,8);
+    const vals=marine.hourly.sea_level_height_msl,ts=marine.hourly.time;
+    const valid=vals.filter(Number.isFinite),lo=Math.min(...valid),hi=Math.max(...valid),span=Math.max(.01,hi-lo);
+    const W=360,H=150,x0=12,x1=348,y0=18,y1=118;
+    const pts=vals.map((v,i)=>Number.isFinite(v)?[x0+i/Math.max(1,vals.length-1)*(x1-x0),y1-(v-lo)/span*(y1-y0)]:null).filter(Boolean);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+    chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="منحنى مستوى سطح البحر النموذجي">'+
+      '<path class="area" d="'+line+'L'+x1+' '+y1+'L'+x0+' '+y1+'Z"/><path class="curve" d="'+line+'"/>'+
+      '<text x="12" y="12">مستوى نموذجي (m MSL)</text><text x="12" y="140">'+esc(ts[0].slice(5,16).replace('T',' '))+'</text>'+
+      '<text x="348" y="140" text-anchor="end">'+esc(ts[ts.length-1].slice(5,16).replace('T',' '))+'</text></svg>';
+    events.innerHTML=shown.map(e=>{
+      const t=new Date(new Date(e.time).getTime()+shift);
+      return '<li>'+(e.type==='high'?'مدّ أعلى متوقع':'جزر أدنى متوقع')+'<b class="ltr">'+time(t.toISOString())+'</b><span class="hint">مستوى المصدر الساحلي '+num(e.height,2)+' m</span></li>';
+    }).join('')||'<li>لا توجد نقاط مدّ كافية للعرض.</li>';
+    const caveat=p.delay?('توقيت هذا الموقع مزاح تقريبياً '+p.delay+' ساعات عن نقطة النموذج الساحلية وفق دراسات انتشار موجة المدّ؛ ليس قياساً محلياً ولا توقعاً معايراً.'): 'هذه نقطة نموذج ساحلية قرب مدخل الخليج وليست مقياساً نهرياً.';
+    const note=document.querySelector('#tides .lead');
+    if(note)note.textContent=caveat+' قد تتغير المناسيب بسبب التصريف النهري والرياح والضغط الجوي.';
+  }
+  function renderFishing(){
+    const c=weather&&weather.current;
+    if(!c)return;
+    const h=weather.hourly,now=new Date(),idx=Math.max(0,h.time.findIndex(t=>new Date(t)>=now));
+    const candidates=[];
+    for(let i=idx;i<Math.min(h.time.length,idx+24);i++){
+      const s=weatherIndex(h.wind_speed_10m[i],h.wind_gusts_10m[i],h.precipitation[i],h.precipitation_probability[i]);
+      candidates.push({i,s});
+    }
+    candidates.sort((a,b)=>b.s-a.s);
+    const best=candidates.slice(0,3).sort((a,b)=>a.i-b.i);
+    const top=best[0];
+    $('hero').innerHTML='<div class="read"><div class="big"><span class="num">'+weatherIndex(c.wind_speed_10m,c.wind_gusts_10m,c.precipitation,0)+'</span><span class="verdict">'+scoreLabel(weatherIndex(c.wind_speed_10m,c.wind_gusts_10m,c.precipitation,0))+'</span></div>'+
+      '<p class="best">أفضل نافذة جوية متوقعة خلال 24 ساعة: <b>'+ (top?time(h.time[top.i]):'غير متاحة')+'</b><small>تقييم ظروف الجو فقط؛ لا يثبت وجود السمك أو نشاطه.</small></p>'+
+      '<ul class="facts"><li>الرياح الحالية: <b>'+num(c.wind_speed_10m)+' km/h</b></li><li>الهبات: <b>'+num(c.wind_gusts_10m)+' km/h</b></li><li>حالة الجو: <b>'+esc(weatherText(c.weather_code))+'</b></li></ul></div>';
+  }
+  async function loadAll(){
+    if(loading)return;loading=true;
+    $('liveStatus').textContent='جارٍ تحديث بيانات الطقس والمدّ...';
+    try{
+      const results=await Promise.allSettled([loadWeather(),loadMarine()]);
+      if(results[0].status==='fulfilled'){weather=results[0].value;renderWeather();renderFishing();}
+      else $('liveStatus').textContent='تعذر تحميل الطقس: '+results[0].reason.message;
+      if(results[1].status==='fulfilled'){marine=results[1].value;renderMarine();}
+      else {marine=null;renderMarine();$('events').innerHTML='<li>المدّ النموذجي<b>تعذر جلب البيانات</b></li>';}
+      lastLoad=Date.now();
+    }catch(e){$('liveStatus').textContent='تعذر الاتصال بمصدر البيانات. تحقق من الإنترنت ثم أعد المحاولة.';}
+    finally{loading=false;}
+  }
+  $('riverPoint').addEventListener('change',e=>{selected=e.target.value;loadAll();});
+  const status=$('liveStatus');
+  if(status){status.innerHTML='المصدر: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · جارٍ التحميل';}
+  document.querySelector('#now > .ctrl')?.setAttribute('hidden','');
+  document.querySelector('#tides details')?.setAttribute('hidden','');
+  document.querySelector('#weekList')?.setAttribute('hidden','');
+  const weekLead=document.querySelector('#week .lead');if(weekLead)weekLead.textContent='تفاصيل الطقس اليومية موجودة في بطاقة الطقس أعلاه.';
+  const weekSection=document.querySelector('#week');if(weekSection)weekSection.setAttribute('hidden','');
+  document.querySelector('#spots .note')?.insertAdjacentHTML('afterend','<p class="hint">المواقع أسماء مناطق عامة وليست إحداثيات نقاط صيد مؤكدة. بيانات الطقس تُجلب للمراكز الجغرافية التقريبية فقط.</p>');
+  loadAll();
+  setInterval(loadAll,30*60*1000);
+})();
 </script>
 
 </body></html>
