@@ -193,9 +193,10 @@ function fishingWindowScore(hourly,index){
  if(Number.isFinite(mm))value-=Math.min(25,mm*7);
  return Math.max(0,Math.min(100,Math.round(value)));
 }
-function getWindow(hourly,from,to){
+function getWindow(hourly,from,to,targetDay){
  const times=hourly.time||[];let best=null;
  for(let i=0;i<times.length;i++){
+  if(targetDay&&String(times[i]).slice(0,10)!==targetDay)continue;
   const dt=new Date(times[i]);
   const h=dt.getHours()+dt.getMinutes()/60;
   if(h>=from&&h<=to){
@@ -211,9 +212,9 @@ function renderFishing(data){
  const toHour=iso=>{const d=new Date(iso);return d.getHours()+d.getMinutes()/60;};
  const fmtTime=iso=>timeLabel(iso);
  const sunriseHour=sunrise?toHour(sunrise):5.5,sunsetHour=sunset?toHour(sunset):18;
- const dawn=getWindow(hourly,Math.max(0,sunriseHour-1.5),Math.min(23.9,sunriseHour+1.5));
- const dusk=getWindow(hourly,Math.max(0,sunsetHour-1.5),Math.min(23.9,sunsetHour+1.5));
- const midday=getWindow(hourly,Math.max(8,sunriseHour+2),Math.min(17,sunsetHour-2));
+ const dawn=getWindow(hourly,Math.max(0,sunriseHour-1.5),Math.min(23.9,sunriseHour+1.5),String(sunrise||'').slice(0,10));
+ const dusk=getWindow(hourly,Math.max(0,sunsetHour-1.5),Math.min(23.9,sunsetHour+1.5),String(sunset||'').slice(0,10));
+ const midday=getWindow(hourly,Math.max(8,sunriseHour+2),Math.min(17,sunsetHour-2),String(sunrise||'').slice(0,10));
  const cards=[
   {title:'الفجر وحول الشروق',time:dawn?fmtTime(dawn.time):'غير متاح',score:dawn?.score,desc:'نافذة مقترحة قبل الشروق وبعده؛ راقب حركة الماء والطُعم.'},
   {title:'منتصف النهار',time:midday?fmtTime(midday.time):'غير متاح',score:midday?.score,desc:'قد تناسب بعض الأنواع مثل الكارب؛ نشاط التغذية يختلف حسب الموسم.'},
@@ -223,8 +224,8 @@ function renderFishing(data){
  $('fishingWeek').innerHTML=(daily.time||[]).map((day,i)=>{
   const rise=daily.sunrise?.[i],set=daily.sunset?.[i];
   const r=rise?toHour(rise):6,s=set?toHour(set):18;
-  const morning=getWindow(hourly,Math.max(0,r-1.5),Math.min(23.9,r+1.5));
-  const evening=getWindow(hourly,Math.max(0,s-1.5),Math.min(23.9,s+1.5));
+  const morning=getWindow(hourly,Math.max(0,r-1.5),Math.min(23.9,r+1.5),day);
+  const evening=getWindow(hourly,Math.max(0,s-1.5),Math.min(23.9,s+1.5),day);
   let value=morning&&evening?Math.round((morning.score+evening.score)/2):Math.round(Number(daily.wind_speed_10m_max?.[i])<15?70:45);
   const rain=Number(daily.precipitation_probability_max?.[i]);
   if(Number.isFinite(rain)&&rain>60)value=Math.max(0,value-15);
