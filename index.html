@@ -143,6 +143,7 @@ async function load(){
   if(my!==requestNo)return;
   if(!data.current||!data.daily||!data.daily.time||!data.daily.time.length)throw new Error('استجابة الطقس ناقصة');
   render(data,place);
+  lastRefresh=Date.now();
   setStatus('تم تحميل بيانات '+place.name+' بنجاح. المصدر: Open-Meteo.',false);
   text('updated','آخر تحديث: '+new Date().toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad'}));
  }catch(error){
