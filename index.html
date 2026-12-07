@@ -179,7 +179,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
     </section>
 
     <footer>
-      الطقس: Open-Meteo. المدّ: نموذج بحري عالمي عند مدخل الخليج، وليس مقياساً ميدانياً داخل النهر. مؤشر الصيد تحليل احتمالي للظروف الجوية وحركة الماء وليس ضماناً لوجود السمك أو نجاح الصيد. التوقيت بتوقيت بغداد.
+      الطقس والمدّ النموذجي: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). مستوى البحر مأخوذ من نموذج بحري عالمي قرب مدخل الخليج؛ أوقات البصرة والقرنة مصححة تقريبياً بالاستناد إلى دراسة جامعة البصرة، ولا تمثل قراءات محطات آنية داخل النهر. مؤشر الصيد تحليل احتمالي للظروف الجوية وحركة الماء وليس ضماناً لوجود السمك أو نجاح الصيد. التوقيت بتوقيت بغداد.
     </footer>
   </main>
 </div>
@@ -403,7 +403,7 @@ renderStatic();windUi();renderAll();
   let selected='basra', weather=null, marine=null, loading=false, lastLoad=0;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=(v,d=0)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
-  const time=s=>{if(!s)return '—';const d=new Date(s);return d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Baghdad'});};
+  const time=s=>{if(!s)return '—';const d=new Date(typeof s==='string'&&!/(Z|[+-]\\d\\d:\\d\\d)$/.test(s)?s+'+03:00':s);return d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Baghdad'});};
   const dateLabel=s=>new Date(s+'T12:00:00+03:00').toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Baghdad'});
   const compass=d=>{if(!Number.isFinite(d))return '—';return ['شمال','شمال شرقي','شرق','جنوب شرقي','جنوب','جنوب غربي','غرب','شمال غربي'][Math.round(d/45)%8];};
   const weatherText=c=>({0:'صحو',1:'غائم جزئياً غالباً',2:'غائم جزئياً',3:'غائم',45:'ضباب',48:'ضباب متجمد',51:'رذاذ خفيف',53:'رذاذ',55:'رذاذ كثيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية',96:'عاصفة مع برد',99:'عاصفة قوية مع برد'})[c]||'حالة جوية متغيرة';
@@ -493,9 +493,9 @@ renderStatic();windUi();renderAll();
       const t=new Date(new Date(e.time).getTime()+shift);
       return '<li>'+(e.type==='high'?'مدّ أعلى متوقع':'جزر أدنى متوقع')+'<b class="ltr">'+time(t.toISOString())+'</b><span class="hint">مستوى المصدر الساحلي '+num(e.height,2)+' m</span></li>';
     }).join('')||'<li>لا توجد نقاط مدّ كافية للعرض.</li>';
-    const caveat=p.delay?('توقيت هذا الموقع مزاح تقريبياً '+p.delay+' ساعات عن نقطة النموذج الساحلية وفق دراسات انتشار موجة المدّ؛ ليس قياساً محلياً ولا توقعاً معايراً.'): 'هذه نقطة نموذج ساحلية قرب مدخل الخليج وليست مقياساً نهرياً.';
+    const caveat=selected==='faw'?'هذه نقطة نموذج ساحلية قرب مدخل الخليج وليست مقياساً نهرّياً.':(selected==='basra'||selected==='qurna'?('توقيت المدّ مزاح '+p.delay+' ساعات تقريباً عن النقطة الساحلية؛ التأخر مستند إلى دراسة ميدانية منشورة لشط العرب، لكنه ليس قياساً آنياً في محطة نهرية.'):('توقيت المدّ مزاح '+p.delay+' ساعات كاستيفاء تقريبي بين الفاو والبصرة؛ لا توجد هنا قراءة محطة محلية مؤكدة.'));
     const note=document.querySelector('#tides .lead');
-    if(note)note.textContent=caveat+' قد تتغير المناسيب بسبب التصريف النهري والرياح والضغط الجوي.';
+    if(note)note.innerHTML=esc(caveat)+' قد تتغير المناسيب بسبب التصريف النهري والرياح والضغط الجوي. <a href="https://faculty.uobasrah.edu.iq/uploads/publications/1592636731.pdf" target="_blank" rel="noopener">دراسة جامعة البصرة عن المدّ في شط العرب</a>.
   }
   function renderFishing(){
     const c=weather&&weather.current;
