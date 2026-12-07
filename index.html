@@ -220,7 +220,7 @@ const tideStations={
  basra:{name:'محطة البصرة',rows:[['O1',.059,304.81],['K1',.129,32.58],['N2',.036,298.01],['M2',.221,54.09],['S2',.053,177.94],['MK3',.028,341.25],['M4',.014,30.99],['MS4',.008,154.10],['MN4',.004,299.08],['M6',.008,265.33]]},
  qurna:null
 };
-const tideEpoch=Date.UTC(1899,11,31);
+const tideEpoch=Date.UTC(1899,11,30,21);
 function tideHeight(station,date){
  const hours=(date.getTime()-tideEpoch)/3600000;
  return station.rows.reduce((sum,row)=>sum+row[1]*Math.cos((tideSpeeds[row[0]]*hours-row[2])*Math.PI/180),0);
@@ -253,10 +253,10 @@ function bestTideWindow(station,hourly,day){
   const date=parseBaghdad(times[i]),rate=tideRate(station,date);
   if(rate>maxRate)maxRate=rate;
   const weather=fishingWindowScore(hourly,i);
-  const activity=weather*.62+Math.min(100,rate*450)*.38;
-  if(!best||activity>best.activity)best={time:timeLabel(times[i]),activity:Math.round(activity),weather,rate,direction:tideDirection(station,date)};
+  const tideActivity=Math.min(100,rate*450);
+  const combined=weather*.62+tideActivity*.38;
+  if(!best||combined>best.combined)best={time:timeLabel(times[i]),activity:Math.round(tideActivity),combined,weather,rate,direction:tideDirection(station,date)};
  }
- if(best&&maxRate>0)best.activity=Math.round(best.weather*.62+Math.min(100,best.rate*450)*.38);
  return best;
 }
 function renderTideForecast(daily){
@@ -273,7 +273,7 @@ function renderTideForecast(daily){
   const fmtEvents=arr=>arr.length?arr.map(x=>timeLabel(x.time.toISOString())).join(' · '):'—';
   return '<article class="tide-day"><strong>'+dayLabel(day,i)+'</strong><span class="tide-state">مد عالٍ</span><small>'+fmtEvents(highs)+'</small><span class="tide-state">جزر منخفض</span><small>'+fmtEvents(lows)+'</small></article>';
  }).join('');
- disclaimer.textContent='المحطة المرجعية: '+station.name+'. حساب تقريبي من معاملات توافقية منشورة لقياسات 2014 (10 مكونات)، دون تطبيق جميع التصحيحات العقدية الفلكية أو تأثير تصريف النهر والرياح. الأوقات تقديرية وليست صالحة للملاحة أو السلامة.';
+ disclaimer.textContent='المحطة المرجعية: '+station.name+'. حساب تقريبي من معاملات توافقية منشورة لقياسات 2014 (10 مكونات)، دون تطبيق جميع التصحيحات العقدية الفلكية أو تأثير تصريف النهر والرياح. اعتمدنا توقيت بغداد (+03:00) كافتراض لمرجع الساعات؛ الأوقات تقريبية وليست صالحة للملاحة أو السلامة.';
 }
 
 function moonPhase(date){
@@ -331,8 +331,8 @@ function renderFishing(data){
   const evening=getWindow(hourly,Math.max(0,s-1.5),Math.min(23.9,s+1.5),day);
   const weather=morning&&evening?Math.round((morning.score+evening.score)/2):Math.max(0,Math.round(100-Number(daily.wind_speed_10m_max?.[i]||20)*2));
   const tide=station?bestTideWindow(station,hourly,day):null;
-  const tideScore=tide?tide.activity:45;
-  const value=Math.round(weather*.65+tideScore*.35);
+  const tideScore=tide?tide.activity:0;
+  const value=station&&tide?Math.round(weather*.65+tideScore*.35):weather;
   const best=tide?tide.time:'—';
   const state=tide?tide.direction:'غير متوفر';
   return {day,i,value,weather,tide,best,state,wind:Number(daily.wind_speed_10m_max?.[i])};
