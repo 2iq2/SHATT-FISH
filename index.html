@@ -151,7 +151,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
 
     <section id="tides">
       <h2>المد والجزر اليوم</h2>
-      <p class="lead">بيانات مستوى سطح البحر من نموذج بحري عالمي عند مدخل شط العرب. توقيت البصرة والقرنة يحتاج تصحيحاً محلياً ولا يمثل قياس محطة نهرية.</p>
+      <p class="lead">هذا منحنى نموذج بحري عند مدخل الخليج فقط. لا يُستخدم لتحديد ساعة المد أو الجزر داخل شط العرب؛ التوقع المحلي يحتاج نموذجاً توافقياً مضبوطاً بقياسات المحطات النهرية.</p>
       <div class="card">
         <div class="chart" id="chart"></div>
         <ul class="events" id="events"></ul>
@@ -179,7 +179,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
     </section>
 
     <footer>
-      الطقس والمدّ النموذجي: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). مستوى البحر مأخوذ من نموذج بحري عالمي قرب مدخل الخليج؛ أوقات البصرة والقرنة مصححة تقريبياً بالاستناد إلى دراسة جامعة البصرة، ولا تمثل قراءات محطات آنية داخل النهر. مؤشر الصيد تحليل احتمالي للظروف الجوية وحركة الماء وليس ضماناً لوجود السمك أو نجاح الصيد. التوقيت بتوقيت بغداد.
+      الطقس والمدّ النموذجي: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). منحنى مستوى البحر يخص نقطة نموذجية قرب مدخل الخليج ولا يمثل أوقات المد والجزر داخل شط العرب. توجد معاملات توافقية منشورة لمحطات نهرية من قياسات 2014، ويجب إعادة بناء النموذج والتحقق منه بقياسات أحدث قبل اعتماد توقعات محلية. مؤشر الصيد تحليل احتمالي للظروف الجوية وحركة الماء وليس ضماناً لوجود السمك أو نجاح الصيد. التوقيت بتوقيت بغداد.
     </footer>
   </main>
 </div>
@@ -379,8 +379,10 @@ function windUi(){
   $('lagOut').textContent=st.lag+' ساعة';
 }
 function renderAll(){
-  const now=Date.now();
-  renderHero(now);renderWeek(now);renderTide(now);
+  $('hero').innerHTML='<div class="read"><b>جارٍ تحميل بيانات الطقس المحلية…</b><p class="hint">مؤشر الصيد سيعتمد على توقعات الطقس، وليس على موجة مدّ افتراضية.</p></div>';
+  $('weekList').innerHTML='<li class="day">جارٍ تحميل توقعات الطقس…</li>';
+  $('chart').innerHTML='<p class="hint">جارٍ تحميل المنحنى البحري. هذا المصدر لا يمثل قياساً داخل شط العرب.</p>';
+  $('events').innerHTML='<li>أوقات المدّ داخل النهر<b>غير متاحة حالياً</b></li>';
 }
 $('wind').addEventListener('input',e=>{st.wind=+e.target.value;save();windUi();renderHero(Date.now())});
 $('lag').addEventListener('input',e=>{st.lag=+e.target.value;save();windUi();renderAll()});
@@ -475,27 +477,24 @@ renderStatic();windUi();renderAll();
     const ex=getTideExtrema();
     if(!ex.length){
       chart.innerHTML='<p class="hint">بيانات مستوى سطح البحر غير متاحة حالياً من النموذج لهذه النقطة. لن نعرض أوقات مدّ محسوبة تخمينياً.</p>';
-      events.innerHTML='<li>حالة المدّ<b>غير متاح حالياً</b></li>';
+      events.innerHTML='<li>مدّ وجزر شط العرب<b>لا توجد قراءة محلية متاحة</b></li>';
       return;
     }
-    const p=places[selected],shift=p.delay*3600000;
-    const shown=ex.filter(e=>new Date(e.time).getTime()+shift>Date.now()-3600000).slice(0,8);
     const vals=marine.hourly.sea_level_height_msl,ts=marine.hourly.time;
     const valid=vals.filter(Number.isFinite),lo=Math.min(...valid),hi=Math.max(...valid),span=Math.max(.01,hi-lo);
     const W=360,H=150,x0=12,x1=348,y0=18,y1=118;
     const pts=vals.map((v,i)=>Number.isFinite(v)?[x0+i/Math.max(1,vals.length-1)*(x1-x0),y1-(v-lo)/span*(y1-y0)]:null).filter(Boolean);
     const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
-    chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="منحنى مستوى سطح البحر النموذجي">'+
+    chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="منحنى مستوى البحر النموذجي عند مدخل الخليج">'+
       '<path class="area" d="'+line+'L'+x1+' '+y1+'L'+x0+' '+y1+'Z"/><path class="curve" d="'+line+'"/>'+
-      '<text x="12" y="12">مستوى نموذجي (m MSL)</text><text x="12" y="140">'+esc(ts[0].slice(5,16).replace('T',' '))+'</text>'+
+      '<text x="12" y="12">مستوى النموذج الساحلي (m MSL)</text><text x="12" y="140">'+esc(ts[0].slice(5,16).replace('T',' '))+'</text>'+
       '<text x="348" y="140" text-anchor="end">'+esc(ts[ts.length-1].slice(5,16).replace('T',' '))+'</text></svg>';
-    events.innerHTML=shown.map(e=>{
-      const baseTime=new Date(typeof e.time==='string'&&!/(Z|[+-]\d\d:\d\d)$/.test(e.time)?e.time+'+03:00':e.time);const t=new Date(baseTime.getTime()+shift);
-      return '<li>'+(e.type==='high'?'مدّ أعلى متوقع':'جزر أدنى متوقع')+'<b class="ltr">'+time(t.toISOString())+'</b><span class="hint">مستوى المصدر الساحلي '+num(e.height,2)+' m</span></li>';
-    }).join('')||'<li>لا توجد نقاط مدّ كافية للعرض.</li>';
-    const caveat=selected==='faw'?'هذه نقطة نموذج ساحلية قرب مدخل الخليج وليست مقياساً نهرّياً.':(selected==='basra'||selected==='qurna'?('توقيت المدّ مزاح '+p.delay+' ساعات تقريباً عن النقطة الساحلية؛ التأخر مستند إلى دراسة ميدانية منشورة لشط العرب، لكنه ليس قياساً آنياً في محطة نهرية.'):('توقيت المدّ مزاح '+p.delay+' ساعات كاستيفاء تقريبي بين الفاو والبصرة؛ لا توجد هنا قراءة محطة محلية مؤكدة.'));
+    const upcoming=ex.filter(e=>new Date(e.time).getTime()>Date.now()-3600000).slice(0,6);
+    events.innerHTML=upcoming.map(e=>'<li>'+(e.type==='high'?'أعلى مستوى نموذجي':'أدنى مستوى نموذجي')+
+      '<b class="ltr">'+time(e.time)+'</b><span class="hint">عند نقطة النموذج قرب مدخل الخليج — ليس توقيتاً محلياً للبصرة أو السيبة أو أبو الخصيب أو القرنة</span></li>').join('')||
+      '<li>مستويات النموذج<b>لا توجد نقاط قادمة كافية</b></li>';
     const note=document.querySelector('#tides .lead');
-    if(note)note.innerHTML=esc(caveat)+' قد تتغير المناسيب بسبب التصريف النهري والرياح والضغط الجوي. <a href="https://faculty.uobasrah.edu.iq/uploads/publications/1592636731.pdf" target="_blank" rel="noopener">دراسة جامعة البصرة عن المدّ في شط العرب</a>.
+    if(note)note.textContent='المخطط والأوقات تخص نقطة نموذج بحرية قرب مدخل الخليج فقط، ولا يجوز اعتبارها مواعيد المد والجزر داخل شط العرب. لدينا معاملات توافقية منشورة لمحطات الفاو وسيحان وأبو فلوس والبصرة من قياسات 2014، لكن يلزم إعادة بناء التوقع والتحقق منه بقياسات أحدث قبل نشر مواعيد محلية.';
   }
   function renderFishing(){
     const c=weather&&weather.current;
