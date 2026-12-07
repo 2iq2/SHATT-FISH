@@ -71,6 +71,16 @@
 @media(max-width:650px){.catch-form{grid-template-columns:1fr 1fr}.gear-grid{grid-template-columns:1fr 1fr}.catch-entry{align-items:flex-start}}
 @media(max-width:420px){.catch-form,.gear-grid{grid-template-columns:1fr}}
 
+
+.metar-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metar-value{background:#0a2632;border:1px solid #28505c;border-radius:14px;padding:12px;min-width:0}
+.metar-value span{display:block;color:var(--muted);font-size:11px}
+.metar-value strong{display:block;font-size:20px;margin-top:4px;direction:ltr;text-align:right}
+.metar-meta{color:var(--muted);font-size:12px;margin-top:12px}
+.source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px}
+.metar-raw{display:block;margin-top:8px;color:#8eb5bb;font:11px/1.6 ui-monospace,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+@media(max-width:650px){.metar-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -104,6 +114,28 @@
   </div>
  </div>
 </section>
+
+<section class="section" id="airport-observation">
+ <div class="section-head"><div><h2>الرصد الجوي الفعلي — مطار البصرة ✈️</h2><p>قراءة METAR من محطة المطار، منفصلة عن توقعات نماذج الطقس.</p></div></div>
+ <article class="panel">
+  <div class="metar-panel">
+   <div class="metar-value"><span>درجة الحرارة المرصودة</span><strong id="metarTemp">—</strong></div>
+   <div class="metar-value"><span>الرطوبة المحسوبة</span><strong id="metarHumidity">—</strong></div>
+   <div class="metar-value"><span>الرياح المرصودة</span><strong id="metarWind">—</strong></div>
+   <div class="metar-value"><span>الضغط الجوي</span><strong id="metarPressure">—</strong></div>
+  </div>
+  <div class="metar-meta" id="metarStatus" role="status">جارٍ جلب آخر تقرير للمطار…</div>
+  <code class="metar-raw" id="metarRaw"></code>
+  <div class="source-links">
+   <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener noreferrer">مصدر تقارير METAR</a>
+   <a href="https://www.accuweather.com/en/iq/basra/206820/current-weather/206820" target="_blank" rel="noopener noreferrer">AccuWeather</a>
+   <a href="https://www.arabiaweather.com/en/weather-forecast/Basra/100/iq" target="_blank" rel="noopener noreferrer">طقس العرب</a>
+   <a href="https://www.qweather.com/en/weather/basra-BC10E.html" target="_blank" rel="noopener noreferrer">QWeather</a>
+  </div>
+  <p class="source" style="border:0;margin:9px 0 0;padding:0">محطة المطار ليست قياساً داخل مجرى شط العرب؛ قد تختلف الحرارة والرياح على الضفاف. إذا تأخر تقرير METAR نعرض وقت رصده ونوضح أنه قديم، ولا نخلطه مع التوقعات.</p>
+ </article>
+</section>
+
 <section class="section">
  <div class="section-head"><div><h2>توقعات الأيام السبعة</h2><p>درجات الحرارة والرياح واحتمال المطر.</p></div></div>
  <div class="forecast" id="forecast"><div class="empty">جارٍ تحميل التوقعات…</div></div>
@@ -461,12 +493,39 @@ $('gearGrid').addEventListener('change',updateGear);
 $('resetGear').addEventListener('click',()=>{$('gearGrid').querySelectorAll('[data-gear]').forEach(x=>x.checked=false);updateGear();});
 loadGear();
 
-$('refresh').addEventListener('click',load);
+
+async function loadAirportMetar(){
+ const status=$('metarStatus');
+ try{
+  const url='https://aviationweather.gov/api/data/metar?ids=ORMM&format=json&hours=3';
+  const response=await fetch(url,{cache:'no-store',headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const rows=await response.json();
+  const m=Array.isArray(rows)?rows[0]:null;
+  if(!m||!Number.isFinite(Number(m.temp))||!Number.isFinite(Number(m.obsTime)))throw new Error('لا يوجد تقرير حديث للمحطة');
+  const ageMin=Math.max(0,(Date.now()/1000-Number(m.obsTime))/60);
+  const wind=Number(m.wspd),gust=Number(m.wgst),dir=Number(m.wdir);
+  const dew=Number(m.dewp),temp=Number(m.temp);
+  const humidity=Number.isFinite(dew)?Math.round(100*Math.exp((17.625*dew)/(243.04+dew)-(17.625*temp)/(243.04+temp))):NaN;
+  text('metarTemp',temp.toFixed(1)+' °C');
+  text('metarHumidity',Number.isFinite(humidity)?humidity+'%':'—');
+  text('metarWind',Number.isFinite(wind)?(wind*1.852).toFixed(0)+' km/h '+(Number.isFinite(dir)?direction(dir):''):'—');
+  text('metarPressure',Number.isFinite(Number(m.altim))?Number(m.altim).toFixed(0)+' hPa':'—');
+  const ageText=ageMin<60?Math.round(ageMin)+' دقيقة مضت':(ageMin/60).toFixed(1)+' ساعة مضت';
+  status.textContent='آخر رصد: '+new Date(Number(m.obsTime)*1000).toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad'})+' · منذ '+ageText+(ageMin>90?' · التقرير قديم نسبياً':' · تقرير حديث')+(Number.isFinite(gust)?' · هبّات '+(gust*1.852).toFixed(0)+' كم/س':'');
+  $('metarRaw').textContent=m.rawOb||'';
+ }catch(err){
+  status.textContent='تعذر جلب تقرير الرصد المباشر حالياً. بيانات الطقس الأساسية أدناه تبقى توقعات نموذجية، ويمكن فتح مصادر الرصد من الروابط أعلاه.';
+  $('metarRaw').textContent='';
+ }
+}
+
+$('refresh').addEventListener('click',()=>{load();loadAirportMetar();});
 $('place').addEventListener('change',e=>{selected=e.target.value;load();});
 let lastRefresh=Date.now();
-load();
-setInterval(()=>{if(!document.hidden)load();},30*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>30*60*1000)load();});
+load();loadAirportMetar();
+setInterval(()=>{if(!document.hidden){load();loadAirportMetar();}},15*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>30*60*1000){load();loadAirportMetar();}});
 })();
 </script>
 </body>
