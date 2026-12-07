@@ -130,7 +130,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:.85rem}
             <option value="basra">مركز البصرة</option><option value="faw">الفاو</option><option value="siba">السيبة</option><option value="abukhasib">أبو الخصيب</option><option value="qurna">القرنة</option>
           </select>
         </div>
-        <div id="liveStatus" class="hint" aria-live="polite">جارٍ تحميل بيانات الطقس...</div>
+        <div id="liveStatus" class="hint" aria-live="polite">جارٍ تحميل بيانات الطقس...</div><button id="refreshLive" type="button" style="margin:10px 0;padding:10px 14px;border:0;border-radius:10px;background:var(--river);color:var(--on-river);font:inherit;font-weight:700">تحديث البيانات الآن</button>
         <div id="liveWeather" class="facts"></div>
         <div id="liveForecast" class="week" style="margin-top:14px"></div>
         <p class="hint" id="liveUpdated" style="margin-top:12px"></p>
@@ -527,6 +527,7 @@ renderStatic();windUi();renderAll();
     finally{loading=false;}
   }
   $('riverPoint').addEventListener('change',e=>{selected=e.target.value;loadAll();});
+  $('refreshLive').addEventListener('click',()=>loadAll());
   const status=$('liveStatus');
   if(status){status.innerHTML='المصدر: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · جارٍ التحميل';}
   document.querySelector('#now > .ctrl')?.setAttribute('hidden','');
