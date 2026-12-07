@@ -52,6 +52,25 @@
 @media(max-width:850px){.tide-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.tide-week{display:flex;overflow-x:auto;padding-bottom:5px}.tide-day{min-width:135px}}
 
+
+.catch-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.catch-form label,.gear-label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+.catch-form input,.catch-form select,.catch-form textarea{width:100%;min-width:0;border:1px solid #315866;background:#082632;color:var(--ink);border-radius:12px;padding:11px;font:inherit}
+.catch-form textarea{grid-column:1/-1;min-height:70px;resize:vertical}
+.catch-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.catch-actions button,.log-delete{border:0;border-radius:12px;padding:10px 15px;background:var(--aqua);color:#05252d;font-weight:800;cursor:pointer}
+.catch-stats{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.catch-stats span{border:1px solid var(--line);background:#0b2632;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.catch-list{display:grid;gap:9px;margin-top:12px}
+.catch-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#0b2632}
+.catch-entry strong{display:block}.catch-entry small{display:block;color:var(--muted);font-size:11px}
+.log-delete{background:#492b2b;color:#ffd1cb;padding:7px 10px;font-size:11px;flex:none}
+.gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.gear-label{display:flex;flex-direction:row;align-items:center;padding:11px;border:1px solid var(--line);border-radius:12px;background:#0b2632;color:var(--ink)}
+.gear-label input{accent-color:var(--aqua);width:18px;height:18px}
+@media(max-width:650px){.catch-form{grid-template-columns:1fr 1fr}.gear-grid{grid-template-columns:1fr 1fr}.catch-entry{align-items:flex-start}}
+@media(max-width:420px){.catch-form,.gear-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -118,6 +137,54 @@
  <div class="tide-week" id="tideForecast"><div class="empty">بانتظار حساب حركة المد…</div></div>
  <div class="tide-note" id="tideDisclaimer">النموذج مبني على معاملات توافقية منشورة لقياسات 2014، وليس قراءة مقياس ماء مباشرة. النتائج تقريبية ولا تشمل كل التصحيحات الفلكية أو تأثير تصريف النهر والرياح.</div>
 </section>
+
+<section class="section" id="bait-guide">
+ <div class="section-head"><div><h2>دليل الطعوم 🎣</h2><p>اقتراحات عامة للتجربة؛ اختبر الطُعم حسب نوع السمك والموسم والمكان.</p></div></div>
+ <div class="advice-list">
+  <article class="advice"><b>الشبوط / الكارب</b><p>جرّب العجين، الخبز، الذرة أو الطعوم النباتية. غيّر قوام الطُعم وحجمه إذا ماكو نقر.</p></article>
+  <article class="advice"><b>البياح</b><p>جرّب الخبز أو العجين الناعم، وراقب نوع الغذاء الموجود بالماء وصفاءه وملوحته.</p></article>
+  <article class="advice"><b>السمك المفترس</b><p>اختيار الطُعم الحي أو الصناعي يعتمد على النوع الموجود فعلياً بالموقع؛ لا تستخدم طُعماً غريباً على البيئة المحلية.</p></article>
+  <article class="advice"><b>اختبار الطُعم</b><p>ابدأ بكمية صغيرة، وبدّل نوعاً واحداً كل مرة حتى تعرف شنو اللي جاب نتيجة. لا تترك بقايا الطُعم على الضفة.</p></article>
+ </div>
+</section>
+<section class="section" id="catch-log">
+ <div class="section-head"><div><h2>دفتر صيدك 📒</h2><p>سجّل حصيلتك وارجع قارن الأيام والأماكن. السجلات تبقى على هذا الجهاز فقط.</p></div></div>
+ <article class="panel">
+  <form id="catchForm" class="catch-form">
+   <label>نوع السمچة<input name="fish" maxlength="40" required placeholder="مثلاً: شبوط"></label>
+   <label>الوزن (كغم)<input name="weight" type="number" min="0" max="200" step="0.01" placeholder="اختياري"></label>
+   <label>المنطقة<select name="place"><option>مركز البصرة</option><option>الفاو</option><option>السيبة</option><option>أبو الخصيب</option><option>القرنة</option><option>مكان آخر</option></select></label>
+   <label>الطُعم<input name="bait" maxlength="50" placeholder="مثلاً: عجين"></label>
+   <label>التاريخ<input name="date" type="date" required></label>
+   <label>العدد<input name="count" type="number" min="1" max="999" value="1" required></label>
+   <textarea name="notes" maxlength="300" placeholder="ملاحظات: الوقت، حالة الماء، عمق الصيد..."></textarea>
+   <div class="catch-actions"><button type="submit">＋ حفظ الرحلة</button><span id="catchStatus" class="skeleton" role="status"></span></div>
+  </form>
+ </article>
+ <div class="catch-stats" id="catchStats"></div>
+ <div class="catch-list" id="catchList"><div class="empty">ما مسجّل أي صيد لحد الآن.</div></div>
+</section>
+<section class="section" id="gear-check">
+ <div class="section-head"><div><h2>قائمة تجهيزات الطلعة 🧰</h2><p>علّم على الأشياء اللي جهزتها قبل مغادرة البيت.</p></div></div>
+ <article class="panel">
+  <div class="gear-grid" id="gearGrid">
+   <label class="gear-label"><input type="checkbox" data-gear="rod"> السنارة والبكرة</label>
+   <label class="gear-label"><input type="checkbox" data-gear="line"> خيط احتياطي</label>
+   <label class="gear-label"><input type="checkbox" data-gear="hooks"> خطافات وأثقال</label>
+   <label class="gear-label"><input type="checkbox" data-gear="bait"> الطُعم محفوظ</label>
+   <label class="gear-label"><input type="checkbox" data-gear="pliers"> كماشة ومقص</label>
+   <label class="gear-label"><input type="checkbox" data-gear="water"> ماء شرب</label>
+   <label class="gear-label"><input type="checkbox" data-gear="light"> كشاف وبطارية</label>
+   <label class="gear-label"><input type="checkbox" data-gear="firstaid"> إسعافات أولية</label>
+   <label class="gear-label"><input type="checkbox" data-gear="vest"> سترة نجاة للقارب</label>
+   <label class="gear-label"><input type="checkbox" data-gear="phone"> هاتف مشحون</label>
+   <label class="gear-label"><input type="checkbox" data-gear="trash"> كيس لجمع المخلفات</label>
+   <label class="gear-label"><input type="checkbox" data-gear="weather"> فحص الطقس والرياح</label>
+  </div>
+  <div class="catch-actions"><button type="button" id="resetGear">إعادة ضبط القائمة</button><span id="gearProgress" class="skeleton">0 من 12 جاهزة</span></div>
+ </article>
+</section>
+
 <section class="section">
  <div class="section-head"><div><h2>مناطق شط العرب</h2><p>اختار المنطقة الأقرب لمكان طلعتك.</p></div></div>
  <div class="spots">
@@ -366,6 +433,34 @@ function render(data,place){
   return '<article class="day '+(i===0?'today':'')+'"><div class="day-name">'+dayLabel(day,i)+'</div><div class="weather-icon" aria-label="'+condition(code)[0]+'">'+iconFor(code)+'</div><div class="temps">'+fmt(max)+'° <span style="color:#86aeb5">/</span> '+fmt(min)+'°</div><div class="rain">مطر '+fmt(rain)+'%</div><div class="wind">رياح '+fmt(wind)+' km/h</div></article>';
  }).join('');
 }
+
+const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const catchKey='shattFishCatchLogV1',gearKey='shattFishGearV1';
+function readCatches(){try{const v=JSON.parse(localStorage.getItem(catchKey)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function saveCatches(items){try{localStorage.setItem(catchKey,JSON.stringify(items));return true;}catch(e){text('catchStatus','تعذر الحفظ؛ مساحة التخزين غير متاحة.');return false;}}
+function renderCatches(){
+ const items=readCatches(),total=items.reduce((n,x)=>n+(Number(x.count)||0),0),weight=items.reduce((n,x)=>n+(Number(x.weight)||0),0);
+ $('catchStats').innerHTML='<span>الرحلات المسجلة: '+items.length+'</span><span>مجموع السمچ: '+total+'</span><span>الوزن المسجل: '+weight.toFixed(2)+' كغم</span>';
+ $('catchList').innerHTML=items.length?items.slice().reverse().map(x=>'<article class="catch-entry"><div><strong>'+safeText(x.fish)+' · '+safeText(x.count)+' سمچة</strong><small>'+safeText(x.date)+' · '+safeText(x.place)+' · الطُعم: '+safeText(x.bait||'غير محدد')+' · '+(x.weight?safeText(x.weight)+' كغم':'الوزن غير مسجل')+'</small>'+(x.notes?'<small>'+safeText(x.notes)+'</small>':'')+'</div><button class="log-delete" type="button" data-delete="'+safeText(x.id)+'">حذف</button></article>').join(''):'<div class="empty">ما مسجّل أي صيد لحد الآن.</div>';
+}
+$('catchForm').addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),entry={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),fish:String(f.get('fish')||'').trim(),weight:f.get('weight'),place:f.get('place'),bait:String(f.get('bait')||'').trim(),date:f.get('date'),count:f.get('count'),notes:String(f.get('notes')||'').trim()};
+ if(!entry.fish||!entry.date)return;
+ const items=readCatches();items.push(entry);
+ if(saveCatches(items)){e.currentTarget.reset();e.currentTarget.elements.date.value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Baghdad'});e.currentTarget.elements.count.value='1';text('catchStatus','تم حفظ السجل على هذا الجهاز.');renderCatches();}
+});
+$('catchList').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-delete]');if(!btn)return;
+ const items=readCatches().filter(x=>x.id!==btn.dataset.delete);if(saveCatches(items))renderCatches();
+});
+$('catchForm').elements.date.value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Baghdad'});
+renderCatches();
+function loadGear(){try{const v=JSON.parse(localStorage.getItem(gearKey)||'{}');$('gearGrid').querySelectorAll('[data-gear]').forEach(el=>el.checked=!!v[el.dataset.gear]);}catch(e){}updateGear();}
+function updateGear(){const all=[...$('gearGrid').querySelectorAll('[data-gear]')],done=all.filter(x=>x.checked).length;text('gearProgress',done+' من '+all.length+' جاهزة');try{const v={};all.forEach(x=>v[x.dataset.gear]=x.checked);localStorage.setItem(gearKey,JSON.stringify(v));}catch(e){}}
+$('gearGrid').addEventListener('change',updateGear);
+$('resetGear').addEventListener('click',()=>{$('gearGrid').querySelectorAll('[data-gear]').forEach(x=>x.checked=false);updateGear();});
+loadGear();
+
 $('refresh').addEventListener('click',load);
 $('place').addEventListener('change',e=>{selected=e.target.value;load();});
 let lastRefresh=Date.now();
