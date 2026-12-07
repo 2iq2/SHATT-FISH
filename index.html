@@ -385,7 +385,7 @@ function renderAll(){
 $('wind').addEventListener('input',e=>{st.wind=+e.target.value;save();windUi();renderHero(Date.now())});
 $('lag').addEventListener('input',e=>{st.lag=+e.target.value;save();windUi();renderAll()});
 renderStatic();windUi();renderAll();
-setInterval(renderAll,60e3);
+/* refresh is managed by the live data layer */
 </script>
 
 
@@ -419,7 +419,7 @@ setInterval(renderAll,60e3);
     return request('https://api.open-meteo.com/v1/forecast?'+q.toString());
   }
   async function loadMarine(){
-    const q=new URLSearchParams({latitude:'29.92',longitude:'48.62',hourly:'sea_level_height_msl',forecast_days:'7',timezone:'Asia/Baghdad',length_unit:'metric'});
+    const q=new URLSearchParams({latitude:'29.92',longitude:'48.62',hourly:'sea_level_height_msl',forecast_days:'7',timezone:'Asia/Baghdad',length_unit:'metric',cell_selection:'sea'});
     return request('https://marine-api.open-meteo.com/v1/marine?'+q.toString());
   }
   function weatherIndex(w,gust,rain,prob){
@@ -445,7 +445,7 @@ setInterval(renderAll,60e3);
       '<li>هبات الرياح: <b>'+num(c.wind_gusts_10m)+' km/h</b> · المطر الآن <b>'+num(c.precipitation,1)+' mm</b></li>'+
       '<li>تقييم الظروف الجوية: <b>'+s+'/100 — '+scoreLabel(s)+'</b></li>';
     const d=weather.daily;
-    $('liveForecast').innerHTML=d.time.map((day,i)=>{
+    const forecastHtml=d.time.map((day,i)=>{
       const gust=d.wind_gusts_10m_max[i],wind=d.wind_speed_10m_max[i],rain=d.precipitation_sum[i],prob=d.precipitation_probability_max[i];
       const sc=weatherIndex(wind,gust,rain,prob);
       return '<li class="day '+(i===0?'today':'')+'"><div class="d"><b>'+dateLabel(day)+'</b><span>'+esc(weatherText(d.weather_code[i]))+'</span></div>'+
@@ -455,6 +455,8 @@ setInterval(renderAll,60e3);
         '<span>🌧 '+num(prob)+'% · '+num(rain,1)+' mm</span>'+
         '<span>الشروق '+time(d.sunrise[i])+' · الغروب '+time(d.sunset[i])+'</span></div></li>';
     }).join('');
+    $('weekList').innerHTML=forecastHtml;
+    $('liveForecast').setAttribute('hidden','');
     $('liveUpdated').textContent='آخر تحديث للبيانات: '+new Date().toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad'})+' · المصدر: Open-Meteo';
     $('liveStatus').textContent='البيانات الجوية وصلت بنجاح.';
   }
@@ -529,9 +531,7 @@ setInterval(renderAll,60e3);
   if(status){status.innerHTML='المصدر: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · جارٍ التحميل';}
   document.querySelector('#now > .ctrl')?.setAttribute('hidden','');
   document.querySelector('#tides details')?.setAttribute('hidden','');
-  document.querySelector('#weekList')?.setAttribute('hidden','');
   const weekLead=document.querySelector('#week .lead');if(weekLead)weekLead.textContent='تفاصيل الطقس اليومية موجودة في بطاقة الطقس أعلاه.';
-  const weekSection=document.querySelector('#week');if(weekSection)weekSection.setAttribute('hidden','');
   document.querySelector('#spots .note')?.insertAdjacentHTML('afterend','<p class="hint">المواقع أسماء مناطق عامة وليست إحداثيات نقاط صيد مؤكدة. بيانات الطقس تُجلب للمراكز الجغرافية التقريبية فقط.</p>');
   loadAll();
   setInterval(loadAll,30*60*1000);
